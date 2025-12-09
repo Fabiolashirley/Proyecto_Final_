@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Métodos Numéricos UMSA</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-calculator"></i>
+                <div>
+                    <h1>MÉTODOS NUMÉRICOS</h1>
+                    <p>Aplicaciones Prácticas a Problemas Reales</p>
+                </div>
+            </div>
+            <div class="author">
+                <i class="fas fa-user-graduate"></i>
+                <div>
+                    <strong>Fabiola Cordero</strong><br>
+                    <span>Informática - UMSA</span>
+                </div>
+            </div>
+        </header>
+
+        <nav>
+            <button class="nav-btn active" onclick="mostrarMetodo('gauss')">
+                <i class="fas fa-bolt"></i> Gauss
+            </button>
+            <button class="nav-btn" onclick="mostrarMetodo('euler')">
+                <i class="fas fa-chart-line"></i> Euler
+            </button>
+            <button class="nav-btn" onclick="mostrarMetodo('lagrange')">
+                <i class="fas fa-thermometer-half"></i> Lagrange
+            </button>
+        </nav>
+
+        <main>
+            <!-- GAUSS - CIRCUITOS ELÉCTRICOS -->
+            <section id="gauss" class="method-section active">
+                <div class="section-header">
+                    <h2><i class="fas fa-bolt"></i> Eliminación de Gauss</h2>
+                    <p class="problem-real">Aplicación: Análisis de Circuitos Eléctricos</p>
+                </div>
+
+                <div class="problem-description">
+                    <h3><i class="fas fa-exclamation-circle"></i> Problema Real</h3>
+                    <p>En ingeniería eléctrica, para calcular las corrientes en diferentes ramas de un circuito, se aplican las leyes de Kirchhoff que generan sistemas de ecuaciones lineales.</p>
+                    <p><strong>Objetivo:</strong> Calcular las corrientes I₁, I₂, I₃ en un circuito de 3 mallas con resistencias y fuentes de voltaje conocidas.</p>
+                    
+                    <div class="real-example">
+                        <h4><i class="fas fa-cogs"></i> Circuito Eléctrico:</h4>
+                        <p>Sistema obtenido de las leyes de Kirchhoff:</p>
+                        <div class="circuit-equations" id="gauss-matrix"></div>
+                        <p class="formula">Fórmula: Se resuelve A·I = V donde A es matriz de resistencias, I vector de corrientes, V vector de voltajes</p>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label><i class="fas fa-sliders-h"></i> Configuración:</label>
+                        <div class="params">
+                            <div>
+                                <label>Tolerancia:</label>
+                                <input type="number" id="tol-gauss" value="0.0001" step="0.0001">
+                            </div>
+                            <button class="btn-random" onclick="generarCircuitoAleatorio()">
+                                <i class="fas fa-random"></i> Circuito Aleatorio
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-calculate" onclick="resolverGauss()">
+                    <i class="fas fa-play"></i> Calcular Corrientes
+                </button>
+
+                <div class="loading" id="loading-gauss">
+                    <i class="fas fa-spinner fa-spin"></i> Calculando corrientes...
+                </div>
+
+                <div class="results-container" id="results-gauss">
+                    <h3><i class="fas fa-check-circle"></i> Resultados del Circuito</h3>
+                    
+                    <div class="results-grid">
+                        <div class="result-card">
+                            <div class="result-label">Corriente I₁</div>
+                            <div class="result-value" id="result-i1">0.000 A</div>
+                            <div class="result-desc">Malla principal</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-label">Corriente I₂</div>
+                            <div class="result-value" id="result-i2">0.000 A</div>
+                            <div class="result-desc">Malla secundaria</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-label">Corriente I₃</div>
+                            <div class="result-value" id="result-i3">0.000 A</div>
+                            <div class="result-desc">Malla terciaria</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="chart-gauss"></canvas>
+                        <p class="chart-info">Distribución de corrientes en las mallas del circuito</p>
+                    </div>
+
+                    <div class="table-container">
+                        <h4><i class="fas fa-table"></i> Verificación del Sistema</h4>
+                        <table id="table-gauss">
+                            <thead>
+                                <tr>
+                                    <th>Ecuación</th>
+                                    <th>Calculado</th>
+                                    <th>Esperado</th>
+                                    <th>Error</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- EULER - CRECIMIENTO POBLACIONAL -->
+            <section id="euler" class="method-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-bacteria"></i> Método de Euler</h2>
+                    <p class="problem-real">Aplicación: Modelado de Crecimiento Poblacional</p>
+                </div>
+
+                <div class="problem-description">
+                    <h3><i class="fas fa-exclamation-circle"></i> Problema Real</h3>
+                    <p>En biología y ecología, el crecimiento de poblaciones (bacterias, animales, plantas) se modela con ecuaciones diferenciales cuando la tasa de crecimiento es proporcional a la población actual.</p>
+                    <p><strong>Objetivo:</strong> Predecir el tamaño de una población bacteriana en el tiempo, dada una tasa de crecimiento específica.</p>
+                    
+                    <div class="real-example">
+                        <h4><i class="fas fa-flask"></i> Experimento de Laboratorio:</h4>
+                        <p>Una colonia de bacterias crece con tasa constante. Ecuación diferencial:</p>
+                        <div class="equation">dy/dt = k·y</div>
+                        <p>donde y = población, k = tasa de crecimiento, t = tiempo</p>
+                        <p class="formula">Fórmula de Euler: y<sub>n+1</sub> = y<sub>n</sub> + h·f(t<sub>n</sub>, y<sub>n</sub>)</p>
+                    </div>
+                </div>
+
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label><i class="fas fa-flag"></i> Población inicial (y₀)</label>
+                        <input type="number" id="y0-euler" value="100" min="1">
+                    </div>
+                    <div class="control-group">
+                        <label><i class="fas fa-tachometer-alt"></i> Tasa crecimiento (k)</label>
+                        <input type="number" id="k-euler" value="0.1" step="0.01">
+                        <span class="unit">1/hora</span>
+                    </div>
+                    <div class="control-group">
+                        <label><i class="fas fa-ruler"></i> Paso temporal (h)</label>
+                        <input type="number" id="h-euler" value="0.5" step="0.1">
+                        <span class="unit">horas</span>
+                    </div>
+                    <div class="control-group">
+                        <label><i class="fas fa-clock"></i> Tiempo total</label>
+                        <input type="number" id="t-euler" value="10" step="1">
+                        <span class="unit">horas</span>
+                    </div>
+                </div>
+
+                <button class="btn-calculate" onclick="resolverEuler()">
+                    <i class="fas fa-play"></i> Simular Crecimiento
+                </button>
+
+                <div class="loading" id="loading-euler">
+                    <i class="fas fa-spinner fa-spin"></i> Simulando crecimiento...
+                </div>
+
+                <div class="results-container" id="results-euler">
+                    <h3><i class="fas fa-chart-bar"></i> Resultados de la Simulación</h3>
+                    
+                    <div class="results-summary">
+                        <div class="summary-card">
+                            <div class="summary-label">Población final</div>
+                            <div class="summary-value" id="pop-final">0</div>
+                            <div class="summary-unit">bacterias</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-label">Crecimiento total</div>
+                            <div class="summary-value" id="growth-total">0%</div>
+                            <div class="summary-unit">incremento</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-label">Tasa final</div>
+                            <div class="summary-value" id="rate-final">0</div>
+                            <div class="summary-unit">bacterias/hora</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-row">
+                        <div class="chart-wrapper">
+                            <canvas id="chart-euler"></canvas>
+                            <p class="chart-info">Evolución de la población en el tiempo</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-euler-rate"></canvas>
+                            <p class="chart-info">Tasa de crecimiento instantánea</p>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <h4><i class="fas fa-table"></i> Evolución Paso a Paso</h4>
+                        <table id="table-euler">
+                            <thead>
+                                <tr>
+                                    <th>Iteración</th>
+                                    <th>Tiempo (h)</th>
+                                    <th>Población</th>
+                                    <th>Incremento</th>
+                                    <th>Tasa</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LAGRANGE - TEMPERATURAS EXPERIMENTALES -->
+            <section id="lagrange" class="method-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-thermometer-half"></i> Interpolación de Lagrange</h2>
+                    <p class="problem-real">Aplicación: Estimación de Datos Meteorológicos</p>
+                </div>
+
+                <div class="problem-description">
+                    <h3><i class="fas fa-exclamation-circle"></i> Problema Real</h3>
+                    <p>En meteorología y ciencias ambientales, se toman mediciones de temperatura a horas específicas, pero se necesita estimar valores en momentos intermedios para análisis continuo.</p>
+                    <p><strong>Objetivo:</strong> Estimar la temperatura a cualquier hora del día usando mediciones puntuales tomadas en estaciones meteorológicas.</p>
+                    
+                    <div class="real-example">
+                        <h4><i class="fas fa-cloud-sun"></i> Estación Meteorológica:</h4>
+                        <p>Mediciones de temperatura registradas durante el día:</p>
+                        <div class="data-display">
+                            <div class="data-grid" id="lagrange-data-grid"></div>
+                        </div>
+                        <p class="formula">Fórmula de Lagrange: L(x) = Σ y<sub>i</sub> · Π<sub>j≠i</sub> (x - x<sub>j</sub>)/(x<sub>i</sub> - x<sub>j</sub>)</p>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label><i class="fas fa-search"></i> Hora a interpolar</label>
+                        <input type="number" id="x-lagrange" value="14.5" step="0.1" min="0" max="24">
+                        <span class="unit">horas</span>
+                    </div>
+                    <div class="buttons">
+                        <button class="btn-add" onclick="añadirPunto()">
+                            <i class="fas fa-plus"></i> Nueva medición
+                        </button>
+                        <button class="btn-random" onclick="generarDatosAleatorios()">
+                            <i class="fas fa-random"></i> Datos aleatorios
+                        </button>
+                    </div>
+                </div>
+
+                <button class="btn-calculate" onclick="resolverLagrange()">
+                    <i class="fas fa-play"></i> Calcular Temperatura
+                </button>
+
+                <div class="loading" id="loading-lagrange">
+                    <i class="fas fa-spinner fa-spin"></i> Calculando interpolación...
+                </div>
+
+                <div class="results-container" id="results-lagrange">
+                    <h3><i class="fas fa-temperature-high"></i> Resultado de Interpolación</h3>
+                    
+                    <div class="interpolation-result">
+                        <div class="interp-card">
+                            <div class="interp-label">Temperatura estimada</div>
+                            <div class="interp-value">
+                                <span id="interp-value">0.00</span>
+                                <span class="interp-unit">°C</span>
+                            </div>
+                            <div class="interp-time">a las <span id="interp-time">14.5</span> horas</div>
+                            <div class="interp-error">
+                                <i class="fas fa-info-circle"></i>
+                                Error estimado: ±<span id="interp-error">0.0</span>°C
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="chart-lagrange"></canvas>
+                        <p class="chart-info">Polinomio interpolante y puntos de medición</p>
+                    </div>
+
+                    <div class="table-container">
+                        <h4><i class="fas fa-calculator"></i> Cálculo de Polinomios Base</h4>
+                        <table id="table-lagrange">
+                            <thead>
+                                <tr>
+                                    <th>Punto</th>
+                                    <th>Hora (x)</th>
+                                    <th>Temp (y)</th>
+                                    <th>Polinomio lᵢ(x)</th>
+                                    <th>Contribución</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-info">
+                    <h4><i class="fas fa-graduation-cap"></i> Análisis Numéricos</h4>
+                    <p>Universidad Mayor de San Andrés - UMSA</p>
+                    <p>Informática - Fabiola Shirley Cordero Mollostaca</p>
+                </div>
+                <div class="footer-links">
+                    <a href="https://github.com" class="github-btn" target="_blank">
+                        <i class="fab fa-github"></i> Código Fuente
+                    </a>
+                    <p class="copyright">© 2024 - Todos los derechos reservados</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
